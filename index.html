@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <link rel="stylesheet" href="css/leaflet.css">
+        <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+        <link rel="stylesheet" href="css/qgis2web.css">
+        <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet.photon.css">
+        <style>
+        html, body, #map {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+        }
+        </style>
+        <title></title>
+    </head>
+    <body>
+        <div id="map">
+        </div>
+        <script src="js/qgis2web_expressions.js"></script>
+        <script src="js/leaflet.js"></script>
+        <script src="js/L.Control.Layers.Tree.min.js"></script>
+        <script src="js/multi-style-layer.js"></script>
+        <script src="js/leaflet-svg-shape-markers.min.js"></script>
+        <script src="js/leaflet.rotatedMarker.js"></script>
+        <script src="js/leaflet.pattern.js"></script>
+        <script src="js/leaflet-hash.js"></script>
+        <script src="js/Autolinker.min.js"></script>
+        <script src="js/rbush.min.js"></script>
+        <script src="js/labelgun.min.js"></script>
+        <script src="js/labels.js"></script>
+        <script src="js/leaflet.photon.js"></script>
+        <script src="data/suzume_locations_1.js"></script>
+        <script src="data/your_name_locations_2.js"></script>
+        <script src="data/weathering_with_you_locations_3.js"></script>
+        <script src="data/responses_4.js"></script>
+        <script src="data/pathofsuzume_5.js"></script>
+        <script>
+        var map = L.map('map', {
+            zoomControl:false, maxZoom:28, minZoom:1
+        }).fitBounds([[35.51599879696107,139.4725859780673],[35.99823066318868,140.04523631921256]]);
+        var hash = new L.Hash(map);
+        map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+        var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+        // remove popup's row if "visible-with-data"
+        function removeEmptyRowsFromPopupContent(content, feature) {
+         var tempDiv = document.createElement('div');
+         tempDiv.innerHTML = content;
+         var rows = tempDiv.querySelectorAll('tr');
+         for (var i = 0; i < rows.length; i++) {
+             var td = rows[i].querySelector('td.visible-with-data');
+             var key = td ? td.id : '';
+             if (td && td.classList.contains('visible-with-data') && feature.properties[key] == null) {
+                 rows[i].parentNode.removeChild(rows[i]);
+             }
+         }
+         return tempDiv.innerHTML;
+        }
+        // modify popup if contains media
+        function addClassToPopupIfMedia(content, popup) {
+            var tempDiv = document.createElement('div');
+            tempDiv.innerHTML = content;
+            var imgTd = tempDiv.querySelector('td img');
+            if (imgTd) {
+                var src = imgTd.getAttribute('src');
+                if (/\.(jpg|jpeg|png|gif|bmp|webp|avif)$/i.test(src)) {
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
+                    var audio = document.createElement('audio');
+                    audio.controls = true;
+                    audio.src = src;
+                    imgTd.parentNode.replaceChild(audio, imgTd);
+                    popup._contentNode.classList.add('media');
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
+                    var video = document.createElement('video');
+                    video.controls = true;
+                    video.src = src;
+                    video.style.width = "400px";
+                    video.style.height = "300px";
+                    video.style.maxHeight = "60vh";
+                    video.style.maxWidth = "60vw";
+                    imgTd.parentNode.replaceChild(video, imgTd);
+                    popup._contentNode.classList.add('media');
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
+                } else {
+                    popup._contentNode.classList.remove('media');
+                }
+            } else {
+                popup._contentNode.classList.remove('media');
+            }
+        }
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
+        var bounds_group = new L.featureGroup([]);
+        function setBounds() {
+        }
+        map.createPane('pane_tokyo_flood_2m_georef_0');
+        map.getPane('pane_tokyo_flood_2m_georef_0').style.zIndex = 400;
+        var img_tokyo_flood_2m_georef_0 = 'data/tokyo_flood_2m_georef_0.png';
+        var img_bounds_tokyo_flood_2m_georef_0 = [[35.44515686376855,139.29045203882555],[35.94277636119667,140.33859584340834]];
+        var layer_tokyo_flood_2m_georef_0 = new L.imageOverlay(img_tokyo_flood_2m_georef_0,
+                                              img_bounds_tokyo_flood_2m_georef_0,
+                                              {pane: 'pane_tokyo_flood_2m_georef_0'});
+        bounds_group.addLayer(layer_tokyo_flood_2m_georef_0);
+        map.addLayer(layer_tokyo_flood_2m_georef_0);
+        function pop_suzume_locations_1(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">film</th>\
+                        <td class="visible-with-data" id="film">' + (feature.properties['film'] !== null ? autolinker.link(String(feature.properties['film']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">order of locations</th>\
+                        <td class="visible-with-data" id="order of locations">' + (feature.properties['order of locations'] !== null ? autolinker.link(String(feature.properties['order of locations']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">locations</th>\
+                        <td class="visible-with-data" id="locations">' + (feature.properties['locations'] !== null ? autolinker.link(String(feature.properties['locations']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">latitude</th>\
+                        <td class="visible-with-data" id="latitude">' + (feature.properties['latitude'] !== null ? autolinker.link(String(feature.properties['latitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">longitude</th>\
+                        <td class="visible-with-data" id="longitude">' + (feature.properties['longitude'] !== null ? autolinker.link(String(feature.properties['longitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_suzume_locations_1_0() {
+            return {
+                pane: 'pane_suzume_locations_1',
+                radius: 9.6,
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 2.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,255,255,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_suzume_locations_1');
+        map.getPane('pane_suzume_locations_1').style.zIndex = 401;
+        map.getPane('pane_suzume_locations_1').style['mix-blend-mode'] = 'normal';
+        var layer_suzume_locations_1 = new L.geoJson(json_suzume_locations_1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_suzume_locations_1',
+            layerName: 'layer_suzume_locations_1',
+            pane: 'pane_suzume_locations_1',
+            onEachFeature: pop_suzume_locations_1,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_suzume_locations_1_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_suzume_locations_1);
+        map.addLayer(layer_suzume_locations_1);
+        function pop_your_name_locations_2(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">film</th>\
+                        <td class="visible-with-data" id="film">' + (feature.properties['film'] !== null ? autolinker.link(String(feature.properties['film']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">scene_id</th>\
+                        <td class="visible-with-data" id="scene_id">' + (feature.properties['scene_id'] !== null ? autolinker.link(String(feature.properties['scene_id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">location_in_film</th>\
+                        <td class="visible-with-data" id="location_in_film">' + (feature.properties['location_in_film'] !== null ? autolinker.link(String(feature.properties['location_in_film']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">real_world_location</th>\
+                        <td class="visible-with-data" id="real_world_location">' + (feature.properties['real_world_location'] !== null ? autolinker.link(String(feature.properties['real_world_location']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">location_type</th>\
+                        <td class="visible-with-data" id="location_type">' + (feature.properties['location_type'] !== null ? autolinker.link(String(feature.properties['location_type']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">disaster_related</th>\
+                        <td class="visible-with-data" id="disaster_related">' + (feature.properties['disaster_related'] !== null ? autolinker.link(String(feature.properties['disaster_related']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">latitude</th>\
+                        <td class="visible-with-data" id="latitude">' + (feature.properties['latitude'] !== null ? autolinker.link(String(feature.properties['latitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">longitude</th>\
+                        <td class="visible-with-data" id="longitude">' + (feature.properties['longitude'] !== null ? autolinker.link(String(feature.properties['longitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">screenshot</th>\
+                        <td>' + (feature.properties['screenshot'] !== null ? autolinker.link(String(feature.properties['screenshot']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_your_name_locations_2_0() {
+            return {
+                pane: 'pane_your_name_locations_2',
+                radius: 14.3,
+                opacity: 1,
+                color: 'rgba(184,8,8,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(184,8,8,1.0)',
+                interactive: true,
+            }
+        }
+        function style_your_name_locations_2_1() {
+            return {
+                pane: 'pane_your_name_locations_2',
+                radius: 15.6,
+                opacity: 1,
+                color: 'rgba(255,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,0,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_your_name_locations_2');
+        map.getPane('pane_your_name_locations_2').style.zIndex = 402;
+        map.getPane('pane_your_name_locations_2').style['mix-blend-mode'] = 'normal';
+        var layer_your_name_locations_2 = new L.geoJson.multiStyle(json_your_name_locations_2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_your_name_locations_2',
+            layerName: 'layer_your_name_locations_2',
+            pane: 'pane_your_name_locations_2',
+            onEachFeature: pop_your_name_locations_2,
+            pointToLayers: [function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_your_name_locations_2_0(feature));
+            },function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_your_name_locations_2_1(feature));
+            },
+        ]});
+        bounds_group.addLayer(layer_your_name_locations_2);
+        map.addLayer(layer_your_name_locations_2);
+        function pop_weathering_with_you_locations_3(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">film</th>\
+                        <td class="visible-with-data" id="film">' + (feature.properties['film'] !== null ? autolinker.link(String(feature.properties['film']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">scene_id</th>\
+                        <td class="visible-with-data" id="scene_id">' + (feature.properties['scene_id'] !== null ? autolinker.link(String(feature.properties['scene_id']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">location_in_film</th>\
+                        <td class="visible-with-data" id="location_in_film">' + (feature.properties['location_in_film'] !== null ? autolinker.link(String(feature.properties['location_in_film']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">real_world_location</th>\
+                        <td class="visible-with-data" id="real_world_location">' + (feature.properties['real_world_location'] !== null ? autolinker.link(String(feature.properties['real_world_location']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">location_type</th>\
+                        <td class="visible-with-data" id="location_type">' + (feature.properties['location_type'] !== null ? autolinker.link(String(feature.properties['location_type']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">disaster_related</th>\
+                        <td class="visible-with-data" id="disaster_related">' + (feature.properties['disaster_related'] !== null ? autolinker.link(String(feature.properties['disaster_related']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">latitude</th>\
+                        <td class="visible-with-data" id="latitude">' + (feature.properties['latitude'] !== null ? autolinker.link(String(feature.properties['latitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">longitude</th>\
+                        <td class="visible-with-data" id="longitude">' + (feature.properties['longitude'] !== null ? autolinker.link(String(feature.properties['longitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">screenshot</th>\
+                        <td>' + (feature.properties['screenshot'] !== null ? autolinker.link(String(feature.properties['screenshot']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_weathering_with_you_locations_3_0() {
+            return {
+                pane: 'pane_weathering_with_you_locations_3',
+                radius: 13.2,
+                opacity: 1,
+                color: 'rgba(31,120,180,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(31,120,180,1.0)',
+                interactive: true,
+            }
+        }
+        function style_weathering_with_you_locations_3_1() {
+            return {
+                pane: 'pane_weathering_with_you_locations_3',
+                radius: 14.4,
+                opacity: 1,
+                color: 'rgba(31,120,180,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1.0,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(31,120,180,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane_weathering_with_you_locations_3');
+        map.getPane('pane_weathering_with_you_locations_3').style.zIndex = 403;
+        map.getPane('pane_weathering_with_you_locations_3').style['mix-blend-mode'] = 'normal';
+        var layer_weathering_with_you_locations_3 = new L.geoJson.multiStyle(json_weathering_with_you_locations_3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_weathering_with_you_locations_3',
+            layerName: 'layer_weathering_with_you_locations_3',
+            pane: 'pane_weathering_with_you_locations_3',
+            onEachFeature: pop_weathering_with_you_locations_3,
+            pointToLayers: [function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_weathering_with_you_locations_3_0(feature));
+            },function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.shapeMarker(latlng, style_weathering_with_you_locations_3_1(feature));
+            },
+        ]});
+        bounds_group.addLayer(layer_weathering_with_you_locations_3);
+        map.addLayer(layer_weathering_with_you_locations_3);
+        function pop_responses_4(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <th scope="row">City</th>\
+                        <td>' + (feature.properties['City'] !== null ? autolinker.link(String(feature.properties['City']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">State/Region</th>\
+                        <td>' + (feature.properties['State/Region'] !== null ? autolinker.link(String(feature.properties['State/Region']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Country</th>\
+                        <td class="visible-with-data" id="Country">' + (feature.properties['Country'] !== null ? autolinker.link(String(feature.properties['Country']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Zip Code</th>\
+                        <td>' + (feature.properties['Zip Code'] !== null ? autolinker.link(String(feature.properties['Zip Code']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">MMI</th>\
+                        <td>' + (feature.properties['MMI'] !== null ? autolinker.link(String(feature.properties['MMI']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Responses</th>\
+                        <td class="visible-with-data" id="Responses">' + (feature.properties['Responses'] !== null ? autolinker.link(String(feature.properties['Responses']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Distance</th>\
+                        <td class="visible-with-data" id="Distance">' + (feature.properties['Distance'] !== null ? autolinker.link(String(feature.properties['Distance']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Latitude</th>\
+                        <td class="visible-with-data" id="Latitude">' + (feature.properties['Latitude'] !== null ? autolinker.link(String(feature.properties['Latitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <th scope="row">Longitude</th>\
+                        <td class="visible-with-data" id="Longitude">' + (feature.properties['Longitude'] !== null ? autolinker.link(String(feature.properties['Longitude']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_responses_4_0(feature) {
+            if (feature.properties['Responses'] >= 1.000000 && feature.properties['Responses'] <= 1.000000 ) {
+                return {
+                pane: 'pane_responses_4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(128,255,106,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Responses'] >= 1.000000 && feature.properties['Responses'] <= 1.000000 ) {
+                return {
+                pane: 'pane_responses_4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(160,191,80,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Responses'] >= 1.000000 && feature.properties['Responses'] <= 2.000000 ) {
+                return {
+                pane: 'pane_responses_4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(192,128,53,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Responses'] >= 2.000000 && feature.properties['Responses'] <= 4.000000 ) {
+                return {
+                pane: 'pane_responses_4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(223,64,27,1.0)',
+                interactive: true,
+            }
+            }
+            if (feature.properties['Responses'] >= 4.000000 && feature.properties['Responses'] <= 156.000000 ) {
+                return {
+                pane: 'pane_responses_4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(255,0,0,1.0)',
+                interactive: true,
+            }
+            }
+        }
+        map.createPane('pane_responses_4');
+        map.getPane('pane_responses_4').style.zIndex = 404;
+        map.getPane('pane_responses_4').style['mix-blend-mode'] = 'normal';
+        var layer_responses_4 = new L.geoJson(json_responses_4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_responses_4',
+            layerName: 'layer_responses_4',
+            pane: 'pane_responses_4',
+            onEachFeature: pop_responses_4,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style_responses_4_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer_responses_4);
+        map.addLayer(layer_responses_4);
+        function pop_pathofsuzume_5(feature, layer) {
+            var popupContent = '<table>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['fid'] !== null ? autolinker.link(String(feature.properties['fid']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['begin'] !== null ? autolinker.link(String(feature.properties['begin']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['end'] !== null ? autolinker.link(String(feature.properties['end']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                </table>';
+            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
+        }
+
+        function style_pathofsuzume_5_0() {
+            return {
+                pane: 'pane_pathofsuzume_5',
+                opacity: 1,
+                color: 'rgba(0,0,0,1.0)',
+                dashArray: '',
+                lineCap: 'round',
+                lineJoin: 'round',
+                weight: 4.0,
+                fillOpacity: 0,
+                interactive: true,
+            }
+        }
+        map.createPane('pane_pathofsuzume_5');
+        map.getPane('pane_pathofsuzume_5').style.zIndex = 405;
+        map.getPane('pane_pathofsuzume_5').style['mix-blend-mode'] = 'normal';
+        var layer_pathofsuzume_5 = new L.geoJson(json_pathofsuzume_5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json_pathofsuzume_5',
+            layerName: 'layer_pathofsuzume_5',
+            pane: 'pane_pathofsuzume_5',
+            onEachFeature: pop_pathofsuzume_5,
+            style: style_pathofsuzume_5_0,
+        });
+        bounds_group.addLayer(layer_pathofsuzume_5);
+        map.addLayer(layer_pathofsuzume_5);
+        var overlaysTree = [
+            {label: '<img src="legend/pathofsuzume_5.png" /> path of suzume', layer: layer_pathofsuzume_5},
+            {label: 'responses<br /><table><tr><td style="text-align: center;"><img src="legend/responses_4_110.png" /></td><td>1 - 1</td></tr><tr><td style="text-align: center;"><img src="legend/responses_4_111.png" /></td><td>1 - 1</td></tr><tr><td style="text-align: center;"><img src="legend/responses_4_122.png" /></td><td>1 - 2</td></tr><tr><td style="text-align: center;"><img src="legend/responses_4_243.png" /></td><td>2 - 4</td></tr><tr><td style="text-align: center;"><img src="legend/responses_4_41564.png" /></td><td>4 - 156</td></tr></table>', layer: layer_responses_4},
+            {label: '<img src="legend/weathering_with_you_locations_3.png" /> weathering_with_you_locations', layer: layer_weathering_with_you_locations_3},
+            {label: '<img src="legend/your_name_locations_2.png" /> your_name_locations', layer: layer_your_name_locations_2},
+            {label: '<img src="legend/suzume_locations_1.png" /> suzume_locations', layer: layer_suzume_locations_1},
+            {label: "tokyo_flood_2m_georef", layer: layer_tokyo_flood_2m_georef_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: false, 
+        });
+        lay.addTo(map);
+		document.addEventListener("DOMContentLoaded", function() {
+            // set new Layers List height which considers toggle icon
+            function newLayersListHeight() {
+                var layerScrollbarElement = document.querySelector('.leaflet-control-layers-scrollbar');
+                if (layerScrollbarElement) {
+                    var layersListElement = document.querySelector('.leaflet-control-layers-list');
+                    var originalHeight = layersListElement.style.height 
+                        || window.getComputedStyle(layersListElement).height;
+                    var newHeight = parseFloat(originalHeight) - 50;
+                    layersListElement.style.height = newHeight + 'px';
+                }
+            }
+            var isLayersListExpanded = true;
+            var controlLayersElement = document.querySelector('.leaflet-control-layers');
+            var toggleLayerControl = document.querySelector('.leaflet-control-layers-toggle');
+            // toggle Collapsed/Expanded and apply new Layers List height
+            toggleLayerControl.addEventListener('click', function() {
+                if (isLayersListExpanded) {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                } else {
+                    controlLayersElement.classList.add('leaflet-control-layers-expanded');
+                }
+                isLayersListExpanded = !isLayersListExpanded;
+                newLayersListHeight()
+            });	
+			// apply new Layers List height if toggle layerstree
+			if (controlLayersElement) {
+				controlLayersElement.addEventListener('click', function(event) {
+					var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
+					if (toggleLayerHeaderPointer) {
+						newLayersListHeight();
+					}
+				});
+			}
+            // Collapsed/Expanded at Start to apply new height
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            // Collapsed touch/small screen
+            var isSmallScreen = window.innerWidth < 650;
+            if (isSmallScreen) {
+                setTimeout(function() {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                    isLayersListExpanded = !isLayersListExpanded;
+                }, 500);
+            }  
+        });       
+        setBounds();
+        var i = 0;
+        layer_your_name_locations_2.eachLayer(function(layer) {
+            var context = {
+                feature: layer.feature,
+                variables: {}
+            };
+            layer.bindTooltip((layer.feature.properties['location_in_film'] !== null?String('<div style="color: #323232; font-size: 10pt; font-family: \'Open Sans\', sans-serif;">' + layer.feature.properties['location_in_film']) + '</div>':''), {permanent: true, offset: [-0, -16], className: 'css_your_name_locations_2'});
+            labels.push(layer);
+            totalMarkers += 1;
+              layer.added = true;
+              addLabel(layer, i);
+              i++;
+        });
+        L.ImageOverlay.include({
+            getBounds: function () {
+                return this._bounds;
+            }
+        });
+        resetLabels([layer_your_name_locations_2]);
+        map.on("zoomend", function(){
+            resetLabels([layer_your_name_locations_2]);
+        });
+        map.on("layeradd", function(){
+            resetLabels([layer_your_name_locations_2]);
+        });
+        map.on("layerremove", function(){
+            resetLabels([layer_your_name_locations_2]);
+        });
+        </script>        
+    </body>
+</html>
